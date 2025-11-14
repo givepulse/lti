@@ -165,7 +165,8 @@ abstract class JwtPayloadFactory
         // Find registration.
         $clientId = $this->getAud($jwt);
         $issuerUrl = $jwt['body']['iss'];
-        $registration = $this->db->findRegistrationByIssuer($issuerUrl, $clientId);
+        $deploymentId = $jwt['body'][DeploymentId::claimKey()];
+        $registration = $this->db->findRegistrationByIssuer($issuerUrl, $clientId, $deploymentId);
 
         if (!isset($registration)) {
             throw new LtiException($this->getMissingRegistrationErrorMsg($issuerUrl, $clientId));

@@ -36,4 +36,8 @@ interface ILtiRegistration
     public function getKid();
 
     public function setKid(string $kid): ILtiRegistration;
+
+    public function getId(): int;
+
+    public function setId($id): ILtiRegistration;
 }

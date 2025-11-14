@@ -18,6 +18,7 @@ class LtiDeepLink
     {
         $message_jwt = [
             'iss' => $this->registration->getClientId(),
+            'azp' => $this->registration->getClientId(),
             'aud' => [$this->registration->getIssuer()],
             'exp' => time() + 600,
             'iat' => time(),
