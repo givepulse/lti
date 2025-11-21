@@ -58,13 +58,24 @@ class LtiOidcLogin
             throw new OidcException(static::ERROR_MSG_LOGIN_HINT);
         }
 
+        // Validate Client ID.
+        if (empty($request['client_id'])) {
+            throw new OidcException("Could not find Client ID", 1);
+        }
+
+        // Validate Deployment ID.
+        if (empty($request['deployment_id']) && empty($request['lti_deployment_id'])) {
+            throw new OidcException("Could not find Deployment ID", 1);
+        }
+
         // Fetch registration
-        $clientId = $request['client_id'] ?? null;
-        $registration = $this->db->findRegistrationByIssuer($request['iss'], $clientId);
+        $issuer = $request['iss'];
+        $clientId = $request['client_id'];
+        $deploymentId = $request['lti_deployment_id'] ?? $request['deployment_id'];
+        $registration = $this->db->findRegistrationByIssuer($issuer, $clientId, $deploymentId);
 
         if (!isset($registration)) {
             $errorMsg = LtiMessageLaunch::getMissingRegistrationErrorMsg($request['iss'], $clientId);
-
             throw new OidcException($errorMsg);
         }
 
@@ -73,7 +84,7 @@ class LtiOidcLogin
 
     public function getAuthParams(string $launchUrl, string $clientId, array $request): array
     {
-        // Set cookie (short lived)
+        // Set cookie (short-lived)
         $state = static::secureRandomString('state-');
         $this->cookie->setCookie(static::COOKIE_PREFIX.$state, $state, 60);
 

@@ -14,6 +14,7 @@ class LtiRegistration implements ILtiRegistration
     private ?string $authServer;
     private ?string $toolPrivateKey;
     private ?string $kid;
+    private ?int $id;
     public function __construct(?array $registration = null)
     {
         $this->issuer = $registration['issuer'] ?? null;
@@ -24,6 +25,7 @@ class LtiRegistration implements ILtiRegistration
         $this->authServer = $registration['authServer'] ?? null;
         $this->toolPrivateKey = $registration['toolPrivateKey'] ?? null;
         $this->kid = $registration['kid'] ?? null;
+        $this->id = $registration['id'] ?? null;
     }
 
     public static function new(?array $registration = null): self
@@ -124,6 +126,17 @@ class LtiRegistration implements ILtiRegistration
     {
         $this->kid = $kid;
 
+        return $this;
+    }
+
+    public function getId(): int
+    {
+        return $this->id;
+    }
+
+    public function setId($id): ILtiRegistration
+    {
+        $this->id = $id;
         return $this;
     }
 }
