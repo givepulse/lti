@@ -28,6 +28,11 @@ abstract class LtiMessage
         return $this->body;
     }
 
+    public function getRegistration(): ILtiRegistration
+    {
+        return $this->registration;
+    }
+
     public function getAud(): string
     {
         if (is_array($this->body['aud'])) {
