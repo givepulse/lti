@@ -2,6 +2,8 @@
 
 namespace Tests\Factories;
 
+use Firebase\JWT\Key;
+use GuzzleHttp\Exception\TransferException;
 use Mockery;
 use Packback\Lti1p3\Claims\Claim;
 use Packback\Lti1p3\Claims\DeploymentId;
@@ -23,6 +25,7 @@ use Packback\Lti1p3\Messages\HelloWorldNotice;
 use Packback\Lti1p3\Messages\LtiMessage;
 use Packback\Lti1p3\Messages\ReportReviewRequest;
 use Packback\Lti1p3\Messages\ResourceLinkRequest;
+use Psr\Http\Message\ResponseInterface;
 use Tests\TestCase;
 
 class JwtPayloadFactoryTest extends TestCase
@@ -69,6 +72,15 @@ class JwtPayloadFactoryTest extends TestCase
             protected function validateNonce(array $jwt, array $message): static
             {
                 return $this;
+            }
+
+            protected function requiredClaims(): array
+            {
+                return [
+                    Version::claimKey(),
+                    DeploymentId::claimKey(),
+                    static::getTypeClaim(),
+                ];
             }
         };
     }
@@ -215,7 +227,7 @@ class JwtPayloadFactoryTest extends TestCase
         $message = ['id_token' => $jwt];
 
         $this->databaseMock->shouldReceive('findRegistrationByIssuer')
-            ->with('https://test.issuer.com', 'test-client-id')
+            ->with('https://test.issuer.com', 'test-client-id', 'test-deployment')
             ->andReturn(null);
 
         $this->expectException(LtiException::class);
@@ -242,7 +254,7 @@ class JwtPayloadFactoryTest extends TestCase
         $this->registrationMock->shouldReceive('getClientId')->andReturn('different-client-id');
 
         $this->databaseMock->shouldReceive('findRegistrationByIssuer')
-            ->with('https://test.issuer.com', 'test-client-id')
+            ->with('https://test.issuer.com', 'test-client-id', 'test-deployment')
             ->andReturn($this->registrationMock);
 
         $this->expectException(LtiException::class);
@@ -269,7 +281,7 @@ class JwtPayloadFactoryTest extends TestCase
         $this->registrationMock->shouldReceive('getClientId')->andReturn('test-client-id');
 
         $this->databaseMock->shouldReceive('findRegistrationByIssuer')
-            ->with('https://test.issuer.com', 'test-client-id')
+            ->with('https://test.issuer.com', 'test-client-id', 'test-deployment')
             ->andReturn($this->registrationMock);
 
         $this->expectException(LtiException::class);
@@ -313,6 +325,24 @@ class JwtPayloadFactoryTest extends TestCase
 
         $this->expectException(LtiException::class);
         $this->expectExceptionMessage('Incorrect version, expected 1.3.0');
+
+        $this->invokeMethod($this->factoryMock, 'validateRequiredClaims', [$jwt]);
+    }
+
+    public function test_validate_required_claims_passes_on_missing_sub()
+    {
+        $this->expectNotToPerformAssertions();
+
+        $jwtBody = [
+            Version::claimKey() => LtiConstants::V1_3,
+            'iss' => 'https://test.issuer.com',
+            'aud' => 'test-client-id',
+            DeploymentId::claimKey() => 'test-deployment',
+            Roles::claimKey() => ['Instructor'],
+            Claim::MESSAGE_TYPE => LtiConstants::MESSAGE_TYPE_RESOURCE,
+        ];
+
+        $jwt = ['body' => $jwtBody];
 
         $this->invokeMethod($this->factoryMock, 'validateRequiredClaims', [$jwt]);
     }
@@ -402,7 +432,7 @@ class JwtPayloadFactoryTest extends TestCase
             ->andReturn('https://example.com/jwks');
 
         $this->serviceConnectorMock->shouldReceive('makeRequest')
-            ->andThrow(new \GuzzleHttp\Exception\TransferException('Network error'));
+            ->andThrow(new TransferException('Network error'));
 
         $this->expectException(LtiException::class);
         $this->expectExceptionMessage(JwtPayloadFactory::ERR_NO_PUBLIC_KEY);
@@ -417,7 +447,7 @@ class JwtPayloadFactoryTest extends TestCase
             'body' => ['iss' => 'test-issuer'],
         ];
 
-        $responseMock = Mockery::mock(\Psr\Http\Message\ResponseInterface::class);
+        $responseMock = Mockery::mock(ResponseInterface::class);
 
         $this->registrationMock->shouldReceive('getKeySetUrl')
             ->andReturn('https://example.com/jwks');
@@ -454,7 +484,7 @@ class JwtPayloadFactoryTest extends TestCase
             ],
         ];
 
-        $responseMock = Mockery::mock(\Psr\Http\Message\ResponseInterface::class);
+        $responseMock = Mockery::mock(ResponseInterface::class);
 
         $this->registrationMock->shouldReceive('getKeySetUrl')
             ->andReturn('https://example.com/jwks');
@@ -492,7 +522,7 @@ class JwtPayloadFactoryTest extends TestCase
             ],
         ];
 
-        $responseMock = Mockery::mock(\Psr\Http\Message\ResponseInterface::class);
+        $responseMock = Mockery::mock(ResponseInterface::class);
 
         $this->registrationMock->shouldReceive('getKeySetUrl')
             ->andReturn('https://example.com/jwks');
@@ -506,7 +536,7 @@ class JwtPayloadFactoryTest extends TestCase
 
         $result = $this->invokeMethod($this->factoryMock, 'getPublicKey', [$this->registrationMock, $jwt]);
 
-        $this->assertInstanceOf(\Firebase\JWT\Key::class, $result);
+        $this->assertInstanceOf(Key::class, $result);
     }
 
     public function test_get_public_key_succeeds_with_matching_kid_and_inferred_alg()
@@ -528,7 +558,7 @@ class JwtPayloadFactoryTest extends TestCase
             ],
         ];
 
-        $responseMock = Mockery::mock(\Psr\Http\Message\ResponseInterface::class);
+        $responseMock = Mockery::mock(ResponseInterface::class);
 
         $this->registrationMock->shouldReceive('getKeySetUrl')
             ->andReturn('https://example.com/jwks');
@@ -542,7 +572,7 @@ class JwtPayloadFactoryTest extends TestCase
 
         $result = $this->invokeMethod($this->factoryMock, 'getPublicKey', [$this->registrationMock, $jwt]);
 
-        $this->assertInstanceOf(\Firebase\JWT\Key::class, $result);
+        $this->assertInstanceOf(Key::class, $result);
     }
 
     public function test_get_public_key_with_multiple_keys_finds_correct_one()
@@ -573,7 +603,7 @@ class JwtPayloadFactoryTest extends TestCase
             ],
         ];
 
-        $responseMock = Mockery::mock(\Psr\Http\Message\ResponseInterface::class);
+        $responseMock = Mockery::mock(ResponseInterface::class);
 
         $this->registrationMock->shouldReceive('getKeySetUrl')
             ->andReturn('https://example.com/jwks');
@@ -587,7 +617,7 @@ class JwtPayloadFactoryTest extends TestCase
 
         $result = $this->invokeMethod($this->factoryMock, 'getPublicKey', [$this->registrationMock, $jwt]);
 
-        $this->assertInstanceOf(\Firebase\JWT\Key::class, $result);
+        $this->assertInstanceOf(Key::class, $result);
     }
 
     public function test_get_public_key_with_ec_algorithm()
@@ -611,7 +641,7 @@ class JwtPayloadFactoryTest extends TestCase
             ],
         ];
 
-        $responseMock = Mockery::mock(\Psr\Http\Message\ResponseInterface::class);
+        $responseMock = Mockery::mock(ResponseInterface::class);
 
         $this->registrationMock->shouldReceive('getKeySetUrl')
             ->andReturn('https://example.com/jwks');
@@ -625,7 +655,7 @@ class JwtPayloadFactoryTest extends TestCase
 
         $result = $this->invokeMethod($this->factoryMock, 'getPublicKey', [$this->registrationMock, $jwt]);
 
-        $this->assertInstanceOf(\Firebase\JWT\Key::class, $result);
+        $this->assertInstanceOf(Key::class, $result);
     }
 
     public function test_get_key_algorithm_returns_explicit_alg_from_key()

@@ -53,10 +53,11 @@ class LtiOidcLoginTest extends TestCase
             'iss' => 'Issuer',
             'login_hint' => 'LoginHint',
             'client_id' => 'ClientId',
+            'deployment_id' => 'DeploymentId',
         ];
 
         $this->database->shouldReceive('findRegistrationByIssuer')
-            ->once()->with($request['iss'], $request['client_id'])
+            ->once()->with($request['iss'], $request['client_id'], $request['deployment_id'])
             ->andReturn($expected);
 
         $result = $this->oidcLogin->validateOidcLogin($request);
@@ -100,6 +101,8 @@ class LtiOidcLoginTest extends TestCase
         $request = [
             'iss' => 'Issuer',
             'login_hint' => 'LoginHint',
+            'client_id' => 'ClientId',
+            'deployment_id' => 'DeploymentId',
         ];
         $this->database->shouldReceive('findRegistrationByIssuer')
             ->once()->andReturn(null);
@@ -157,6 +160,7 @@ class LtiOidcLoginTest extends TestCase
             'iss' => 'https://platform.example.com',
             'login_hint' => 'user-12345',
             'client_id' => 'test-client-id',
+            'deployment_id' => 'test-deployment',
             'lti_message_hint' => 'context-hint-67890',
         ];
 
@@ -167,7 +171,7 @@ class LtiOidcLoginTest extends TestCase
             ->andReturn('https://platform.example.com/auth');
 
         $this->database->shouldReceive('findRegistrationByIssuer')
-            ->with('https://platform.example.com', 'test-client-id')
+            ->with('https://platform.example.com', 'test-client-id', 'test-deployment')
             ->andReturn($registrationMock);
 
         $this->cookie->shouldReceive('setCookie')
@@ -197,6 +201,7 @@ class LtiOidcLoginTest extends TestCase
             'iss' => 'https://platform.example.com',
             'login_hint' => 'user-12345',
             'client_id' => 'test-client-id',
+            'deployment_id' => 'test-deployment',
         ];
 
         $registrationMock = Mockery::mock(ILtiRegistration::class);
@@ -206,7 +211,7 @@ class LtiOidcLoginTest extends TestCase
             ->andReturn('https://platform.example.com/auth');
 
         $this->database->shouldReceive('findRegistrationByIssuer')
-            ->with('https://platform.example.com', 'test-client-id')
+            ->with('https://platform.example.com', 'test-client-id', 'test-deployment')
             ->andReturn($registrationMock);
 
         $this->cookie->shouldReceive('setCookie')
@@ -261,10 +266,11 @@ class LtiOidcLoginTest extends TestCase
             'iss' => 'https://platform.example.com',
             'login_hint' => 'user-12345',
             'client_id' => 'test-client-id',
+            'deployment_id' => 'test-deployment',
         ];
 
         $this->database->shouldReceive('findRegistrationByIssuer')
-            ->with('https://platform.example.com', 'test-client-id')
+            ->with('https://platform.example.com', 'test-client-id', 'test-deployment')
             ->andReturn(null);
 
         $expectedError = 'Registration not found!';
@@ -285,6 +291,7 @@ class LtiOidcLoginTest extends TestCase
             'iss' => 'https://platform.example.com',
             'login_hint' => 'user-with-special@chars.com',
             'client_id' => 'test-client-id',
+            'deployment_id' => 'test-deployment',
             'lti_message_hint' => 'context with spaces and & symbols',
         ];
 
@@ -295,7 +302,7 @@ class LtiOidcLoginTest extends TestCase
             ->andReturn('https://platform.example.com/auth?existing=param');
 
         $this->database->shouldReceive('findRegistrationByIssuer')
-            ->with('https://platform.example.com', 'test-client-id')
+            ->with('https://platform.example.com', 'test-client-id', 'test-deployment')
             ->andReturn($registrationMock);
 
         $this->cookie->shouldReceive('setCookie')

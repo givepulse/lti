@@ -92,7 +92,7 @@ class TestDb implements IDatabase
         $this->deployments[$deployment->getDeploymentId()] = $deployment;
     }
 
-    public function findRegistrationByIssuer(string $iss, ?string $client_id = null): ?ILtiRegistration
+    public function findRegistrationByIssuer(string $iss, ?string $client_id = null, ?string $deployment_id = null): ?ILtiRegistration
     {
         return $this->registrations[$iss] ?? null;
     }
