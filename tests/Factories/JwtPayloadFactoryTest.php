@@ -227,7 +227,7 @@ class JwtPayloadFactoryTest extends TestCase
         $message = ['id_token' => $jwt];
 
         $this->databaseMock->shouldReceive('findRegistrationByIssuer')
-            ->with('https://test.issuer.com', 'test-client-id')
+            ->with('https://test.issuer.com', 'test-client-id', 'test-deployment')
             ->andReturn(null);
 
         $this->expectException(LtiException::class);
@@ -254,7 +254,7 @@ class JwtPayloadFactoryTest extends TestCase
         $this->registrationMock->shouldReceive('getClientId')->andReturn('different-client-id');
 
         $this->databaseMock->shouldReceive('findRegistrationByIssuer')
-            ->with('https://test.issuer.com', 'test-client-id')
+            ->with('https://test.issuer.com', 'test-client-id', 'test-deployment')
             ->andReturn($this->registrationMock);
 
         $this->expectException(LtiException::class);
@@ -281,7 +281,7 @@ class JwtPayloadFactoryTest extends TestCase
         $this->registrationMock->shouldReceive('getClientId')->andReturn('test-client-id');
 
         $this->databaseMock->shouldReceive('findRegistrationByIssuer')
-            ->with('https://test.issuer.com', 'test-client-id')
+            ->with('https://test.issuer.com', 'test-client-id', 'test-deployment')
             ->andReturn($this->registrationMock);
 
         $this->expectException(LtiException::class);

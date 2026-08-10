@@ -98,7 +98,7 @@ class MessageFactoryTest extends TestCase
         ];
 
         $this->databaseMock->shouldReceive('findRegistrationByIssuer')
-            ->with('https://test.issuer.com', 'test-client-id')
+            ->with('https://test.issuer.com', 'test-client-id', null)
             ->andReturn(null);
 
         $this->cookieMock->shouldReceive('getCookie')

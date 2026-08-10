@@ -60,12 +60,12 @@ class LtiOidcLogin
 
         // Validate Client ID.
         if (empty($request['client_id'])) {
-            throw new OidcException("Could not find Client ID", 1);
+            throw new OidcException('Could not find Client ID', 1);
         }
 
         // Validate Deployment ID.
         if (empty($request['deployment_id']) && empty($request['lti_deployment_id'])) {
-            throw new OidcException("Could not find Deployment ID", 1);
+            throw new OidcException('Could not find Deployment ID', 1);
         }
 
         // Fetch registration

@@ -163,7 +163,7 @@ class NoticeFactoryTest extends TestCase
         $message = ['jwt' => $jwt, 'state' => 'test-state'];
 
         $this->databaseMock->shouldReceive('findRegistrationByIssuer')
-            ->with('https://test.issuer.com', 'test-client-id')
+            ->with('https://test.issuer.com', 'test-client-id', 'test-deployment')
             ->andReturn(null);
 
         $this->expectException(LtiException::class);

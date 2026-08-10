@@ -4,27 +4,27 @@ namespace Packback\Lti1p3;
 
 /**
  * Represents a member from the LTI Names and Role Provisioning Service (NRPS)
- * 
+ *
  * This class provides a structured representation of the member data returned
  * from the NRPS membership endpoint.
- * 
+ *
  * @see https://www.imsglobal.org/spec/lti-nrps/v2p0
  */
 class LtiMember
 {
     /**
-     * @param string $userId Required: The user_id (sub claim) - unique identifier
-     * @param array $roles Required: Array of role URIs
-     * @param string $status Member status: Active, Inactive, or Deleted
-     * @param string|null $name Full name (may not be provided due to privacy)
-     * @param string|null $givenName First/given name
-     * @param string|null $familyName Last/family name
-     * @param string|null $middleName Middle name
-     * @param string|null $email Email address
-     * @param string|null $picture Profile picture URL
-     * @param string|null $lisPersonSourcedid Student ID / external ID from LIS
-     * @param string|null $lti11LegacyUserId Legacy LTI 1.1 user ID for backwards compatibility
-     * @param array|null $message Resource link specific message data (only in rlid queries)
+     * @param  string  $userId  Required: The user_id (sub claim) - unique identifier
+     * @param  array  $roles  Required: Array of role URIs
+     * @param  string  $status  Member status: Active, Inactive, or Deleted
+     * @param  string|null  $name  Full name (may not be provided due to privacy)
+     * @param  string|null  $givenName  First/given name
+     * @param  string|null  $familyName  Last/family name
+     * @param  string|null  $middleName  Middle name
+     * @param  string|null  $email  Email address
+     * @param  string|null  $picture  Profile picture URL
+     * @param  string|null  $lisPersonSourcedid  Student ID / external ID from LIS
+     * @param  string|null  $lti11LegacyUserId  Legacy LTI 1.1 user ID for backwards compatibility
+     * @param  array|null  $message  Resource link specific message data (only in rlid queries)
      */
     public function __construct(
         public readonly string $userId,
@@ -43,9 +43,8 @@ class LtiMember
 
     /**
      * Create an LtiMember from the raw NRPS response array
-     * 
-     * @param array $data Raw member data from NRPS response
-     * @return self
+     *
+     * @param  array  $data  Raw member data from NRPS response
      */
     public static function fromArray(array $data): self
     {
@@ -67,8 +66,8 @@ class LtiMember
 
     /**
      * Create multiple LtiMember objects from an array of member data
-     * 
-     * @param array $membersData Array of raw member data arrays
+     *
+     * @param  array  $membersData  Array of raw member data arrays
      * @return LtiMember[]
      */
     public static function fromArrayList(array $membersData): array
@@ -78,8 +77,6 @@ class LtiMember
 
     /**
      * Convert to array
-     * 
-     * @return array
      */
     public function toArray(): array
     {
@@ -101,8 +98,6 @@ class LtiMember
 
     /**
      * Check if this member is active
-     * 
-     * @return bool
      */
     public function isActive(): bool
     {
@@ -111,8 +106,6 @@ class LtiMember
 
     /**
      * Check if this member has been deleted
-     * 
-     * @return bool
      */
     public function isDeleted(): bool
     {
@@ -121,36 +114,32 @@ class LtiMember
 
     /**
      * Check if this member has a specific role
-     * 
-     * @param string $role Role short name or full URI
-     * @return bool
+     *
+     * @param  string  $role  Role short name or full URI
      */
     public function hasRole(string $role): bool
     {
         foreach ($this->roles as $memberRole) {
-            if ($memberRole === $role || str_ends_with($memberRole, '#' . $role)) {
+            if ($memberRole === $role || str_ends_with($memberRole, '#'.$role)) {
                 return true;
             }
         }
+
         return false;
     }
 
     /**
      * Check if this member is an instructor or admin
-     * 
-     * @return bool
      */
     public function isInstructor(): bool
     {
-        return $this->hasRole('Instructor') 
+        return $this->hasRole('Instructor')
             || $this->hasRole('TeachingAssistant')
             || $this->hasRole('Administrator');
     }
 
     /**
      * Check if this member is a learner/student
-     * 
-     * @return bool
      */
     public function isLearner(): bool
     {
@@ -159,8 +148,6 @@ class LtiMember
 
     /**
      * Get the display name (prioritizes full name, falls back to first + last)
-     * 
-     * @return string|null
      */
     public function getDisplayName(): ?string
     {
@@ -169,15 +156,14 @@ class LtiMember
         }
 
         $parts = array_filter([$this->givenName, $this->familyName]);
+
         return !empty($parts) ? implode(' ', $parts) : null;
     }
 
     /**
      * Get the student ID (lis_person_sourcedid)
-     * 
+     *
      * This is often used as the external identifier/student ID.
-     * 
-     * @return string|null
      */
     public function getStudentId(): ?string
     {
@@ -186,8 +172,6 @@ class LtiMember
 
     /**
      * Check if email is available
-     * 
-     * @return bool
      */
     public function hasEmail(): bool
     {
@@ -196,8 +180,6 @@ class LtiMember
 
     /**
      * Check if we have enough PII to create/match a user
-     * 
-     * @return bool
      */
     public function hasSufficientIdentifiers(): bool
     {

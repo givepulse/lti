@@ -137,6 +137,7 @@ class LtiRegistration implements ILtiRegistration
     public function setId($id): ILtiRegistration
     {
         $this->id = $id;
+
         return $this;
     }
 }

@@ -219,9 +219,11 @@ class LtiDeepLinkTest extends TestCase
 
     private function setupMocksExpectations(): void
     {
+        // Called twice: the deep-link response JWT sets both `iss` and `azp`
+        // from the client id.
         $this->registrationMock
             ->shouldReceive('getClientId')
-            ->once()
+            ->twice()
             ->andReturn(self::CLIENT_ID);
         $this->registrationMock
             ->shouldReceive('getIssuer')
